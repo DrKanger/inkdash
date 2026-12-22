@@ -20,6 +20,7 @@ import socket
 import sys
 import threading
 import time
+import urllib.parse
 import zlib
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -316,7 +317,7 @@ function render(st){
 function fail(on){
   const e=document.getElementById("err");
   e.style.display=on?"block":"none";
-  if(on)e.textContent="与电脑失联，重试中…";
+  if(on)e.textContent="与电脑失联（渠道 "+(INK.ch||"默认")+"），重试中…";
 }
 function stamp(){
   const d=new Date(),p=n=>(n<10?"0":"")+n;
@@ -347,7 +348,7 @@ PAGE = """<!doctype html><html><head><meta charset="utf-8">
 <header><h1 id="sum">…</h1><div id="sub"></div></header>
 <div id="root"></div>
 <nav id="nav"></nav>
-<script>window.INK={t:"__TOKEN__",view:"__VIEW__",every:__EVERY__,lv:"__LOGOV__"};</script>
+<script>window.INK={t:"__TOKEN__",view:"__VIEW__",every:__EVERY__,lv:"__LOGOV__",ch:"__CH__"};</script>
 <script src="/static/inkdash.js?v=__JSV__"></script>
 </body></html>"""
 
@@ -376,7 +377,7 @@ def serve_page(handler, query):
     for part in query.split("&"):
         if "=" in part:
             k, v = part.split("=", 1)
-            params[k] = v
+            params[k] = urllib.parse.unquote(v)
     if params.get("t", "") != handler.token:
         handler._send(401, b'{"error":"bad token"}')
         return
@@ -393,7 +394,8 @@ def serve_page(handler, query):
                .replace("__EVERY__", str(every)) \
                .replace("__CSSV__", STATIC_VER["inkdash.css"]) \
                .replace("__JSV__", STATIC_VER["inkdash.js"]) \
-               .replace("__LOGOV__", LOGO_VER)
+               .replace("__LOGOV__", LOGO_VER) \
+               .replace("__CH__", json.dumps(params.get("ch", ""))[1:-1])
     handler._send(200, body.encode("utf-8"), content_type="text/html; charset=utf-8")
 
 
@@ -610,6 +612,17 @@ def cmd_view(args):
     print("default view:", args.name)
 
 
+def cmd_ips(args):
+    import subprocess
+    out = subprocess.run(["ifconfig"], capture_output=True, text=True).stdout
+    iface = ""
+    for line in out.splitlines():
+        if line and not line[0].isspace() and ": " in line:
+            iface = line.split(":")[0]
+        elif line.strip().startswith("inet "):
+            print("{} {}".format(iface, line.split()[1]))
+
+
 def main():
     ap = argparse.ArgumentParser(prog="inkdashd", description=__doc__)
     sub = ap.add_subparsers(dest="cmd")
@@ -626,13 +639,14 @@ def main():
     p = sub.add_parser("install-hooks")
     p.add_argument("--dry-run", action="store_true")
     sub.add_parser("show")
+    sub.add_parser("ips")
     sub.add_parser("token")
     p = sub.add_parser("view")
     p.add_argument("name")
     args = ap.parse_args()
     {"serve": cmd_serve, "report": cmd_report, "hook-claude": cmd_hook_claude,
      "hook-codex": cmd_hook_codex, "install-hooks": cmd_install_hooks,
-     "show": cmd_show, "token": cmd_token, "view": cmd_view}.get(args.cmd or "serve", cmd_serve)(args)
+     "show": cmd_show, "ips": cmd_ips, "token": cmd_token, "view": cmd_view}.get(args.cmd or "serve", cmd_serve)(args)
 
 
 if __name__ == "__main__":

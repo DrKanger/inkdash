@@ -51,13 +51,30 @@ launchctl load ~/Library/LaunchAgents/com.kang.inkdash.plist
 ## 电纸书端
 
 ```bash
-cd app && ./build.sh 1.3     # 产出 inkdash-v1.3.apk（约 25KB）
-adb install -r inkdash-v1.3.apk
+cd app && ./build.sh 1.5     # 产出 inkdash-v1.5.apk（约 33KB）
+adb install -r inkdash-v1.5.apk
 ```
 
 注意：构建固定使用 JDK 17（`~/Library/Java/JavaVirtualMachines/ms-17.0.16`）。JDK 24 的 javac 会生成空 synthetic `$1` 类，触发 build-tools 34 d8 的 NPE。
 
 v1.3 起 App 是 **WebView 壳**：看板页面由 daemon 服务端渲染（`GET /?t=<token>`），页面内 JS 每 15s 条件刷新；改 UI 只需改 daemon 里的 HTML 模板，不用重装 APK。灭屏时 `onPause` 暂停 JS 定时器，无后台轮询服务。
+
+### 多渠道连接（v1.5）
+
+App 内可配置多个命名渠道（如「书房WiFi」「蓝牙」），每个渠道独立保存 host/端口/token，**页面只展示当前选用渠道**。入口：底部「渠道管理」按钮、长按看板页、或兜底报错页按钮；渠道列表里「使用」即切换。旧版单连接配置自动迁移为名为 WiFi 的渠道。
+
+**蓝牙渠道**走 Bluetooth PAN（蓝牙组网），复用同一套 HTTP 协议，daemon 零改动：
+
+1. Mac：系统设置 → 通用 → 共享 → 互联网共享，来源选 Wi-Fi（或以太网），共享给「蓝牙 PAN」。
+2. 电纸书与 Mac 蓝牙配对，并在蓝牙设置里允许通过该电脑访问互联网。
+3. Mac 执行 `python3 daemon/inkdashd.py ips` 查看 PAN 网卡地址（常见 `bridge100 192.168.2.1`）。
+4. App 新增渠道：类型选「蓝牙 PAN」，IP 填上一步地址，端口/token 与 WiFi 渠道相同。
+
+WiFi 与蓝牙渠道可随时互切；蓝牙带宽低但状态 JSON 仅几百字节，足够。
+
+### 连接失败兜底（v1.5）
+
+主页面加载失败不再显示浏览器报错页，而是黑白兜底页：按错误类型给出原因（连不上电脑 / 连接超时 / 地址解析失败 / token 不正确 / HTTP 错误码），附排查清单（daemon 是否在跑、是否同局域网、蓝牙是否配对、IP/token 核对），以及「重试连接 / 切换渠道 / 渠道管理」三个按钮。运行中轮询失败则页内横幅提示「与电脑失联（渠道 X），重试中…」，恢复后自动消失。
 
 ### 展示形式（电脑端配置）
 
