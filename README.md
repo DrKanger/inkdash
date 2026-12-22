@@ -51,8 +51,8 @@ launchctl load ~/Library/LaunchAgents/com.kang.inkdash.plist
 ## 电纸书端
 
 ```bash
-cd app && ./build.sh 1.5     # 产出 inkdash-v1.5.apk（约 33KB）
-adb install -r inkdash-v1.5.apk
+cd app && ./build.sh 1.6     # 产出 inkdash-v1.6.apk（约 33KB）
+adb install -r inkdash-v1.6.apk
 ```
 
 注意：构建固定使用 JDK 17（`~/Library/Java/JavaVirtualMachines/ms-17.0.16`）。JDK 24 的 javac 会生成空 synthetic `$1` 类，触发 build-tools 34 d8 的 NPE。
@@ -61,7 +61,9 @@ v1.3 起 App 是 **WebView 壳**：看板页面由 daemon 服务端渲染（`GET
 
 ### 多渠道连接（v1.5）
 
-App 内可配置多个命名渠道（如「书房WiFi」「蓝牙」），每个渠道独立保存 host/端口/token，**页面只展示当前选用渠道**。入口：底部「渠道管理」按钮、长按看板页、或兜底报错页按钮；渠道列表里「使用」即切换。旧版单连接配置自动迁移为名为 WiFi 的渠道。
+App 内可配置多个命名渠道（如「书房WiFi」「蓝牙」），每个渠道独立保存 host/端口/token，**页面只展示当前选用渠道**。入口：页内底部导航末尾「渠道」（仅 App 内显示）、长按看板页、或兜底报错页按钮；渠道列表里「使用」即切换。旧版单连接配置自动迁移为名为 WiFi 的渠道。
+
+v1.6 起隐藏系统 ActionBar 与状态/导航栏（沉浸式全屏），撤掉原生底部按钮栏，**整屏都是展示面板**；页头压缩为单行（左汇总、右更新时间）。
 
 **蓝牙渠道**走 Bluetooth PAN（蓝牙组网），复用同一套 HTTP 协议，daemon 零改动：
 

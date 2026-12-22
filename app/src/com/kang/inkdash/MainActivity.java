@@ -65,8 +65,6 @@ public class MainActivity extends Activity implements View.OnClickListener {
         findViewById(R.id.save_btn).setOnClickListener(this);
         findViewById(R.id.cancel_btn).setOnClickListener(this);
         findViewById(R.id.add_btn).setOnClickListener(this);
-        findViewById(R.id.config_btn).setOnClickListener(this);
-        findViewById(R.id.refresh_btn).setOnClickListener(this);
         loadChannels();
     }
 
@@ -85,11 +83,23 @@ public class MainActivity extends Activity implements View.OnClickListener {
             ((EditText) findViewById(R.id.port_input)).setText("7788");
             ((EditText) findViewById(R.id.token_input)).setText("");
             formView.setVisibility(View.VISIBLE);
-        } else if (id == R.id.config_btn) {
-            showManager();
-        } else if (id == R.id.refresh_btn) {
-            webView.reload();
         }
+    }
+
+    private void hideSystemBars() {
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) hideSystemBars();
     }
 
     // ------------------------------------------------------------ channels
@@ -419,6 +429,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
     protected void onResume() {
         super.onResume();
         webView.onResume();
+        hideSystemBars();
         if (channels.length() == 0) {
             showManager();
         } else {

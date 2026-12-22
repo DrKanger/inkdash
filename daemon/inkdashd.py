@@ -15,6 +15,7 @@ Subcommands:
 import argparse
 import json
 import os
+import re
 import secrets
 import socket
 import sys
@@ -220,9 +221,9 @@ STORE = Store()
 CSS = """
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:#000;font-family:sans-serif;-webkit-text-size-adjust:100%}
-header{padding:12px 14px 10px;border-bottom:3px solid #000}
-h1{font-size:21px;margin:0;letter-spacing:1px}
-#sub{font-size:11px;margin-top:4px}
+header{padding:8px 12px 6px;border-bottom:3px solid #000;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h1{font-size:17px;margin:0;letter-spacing:1px}
+#sub{font-size:10px;text-align:right;max-width:46%}
 #err{display:none;background:#000;color:#fff;padding:6px 14px;font-weight:700;font-size:14px}
 #root{padding:12px 12px 4px}
 nav{display:flex;border-top:2px solid #000;margin-top:8px}
@@ -303,8 +304,10 @@ function paper(ss){return ss.map(s=>`<div class="art${s.status=="waiting_input"?
 ${s.detail?`<div class="detail">${esc(s.detail)}</div>`:""}</div>`).join("")||empty();}
 const RENDER={cards,compact,grid,big,paper};
 function nav(){
-  document.getElementById("nav").innerHTML=VIEWS.map(([v,label])=>
-    `<a href="/?t=${INK.t}&view=${v}&every=${INK.every}" class="${v==VIEW?"on":""}">${label}</a>`).join("");
+  const items=VIEWS.map(([v,label])=>
+    `<a href="/?t=${INK.t}&view=${v}&every=${INK.every}" class="${v==VIEW?"on":""}">${label}</a>`);
+  if(window.Android)items.push(`<a href="#" onclick="Android.openSettings();return false">渠道</a>`);
+  document.getElementById("nav").innerHTML=items.join("");
 }
 function render(st){
   const m=st.summary;
@@ -314,21 +317,22 @@ function render(st){
   root.className=VIEW;
   root.innerHTML=(RENDER[VIEW]||cards)(st.sessions);
 }
-function fail(on){
+function fail(on,msg){
   const e=document.getElementById("err");
   e.style.display=on?"block":"none";
-  if(on)e.textContent="与电脑失联（渠道 "+(INK.ch||"默认")+"），重试中…";
+  if(on)e.textContent=msg||("与电脑失联（渠道 "+(INK.ch||"默认")+"），重试中…");
 }
 function stamp(){
   const d=new Date(),p=n=>(n<10?"0":"")+n;
   document.getElementById("sub").textContent=
-    `更新于 ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} · 每 ${INK.every/1000} 秒刷新 · 数据仅传 JSON，样式已缓存`;
+    `更新于 ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} · 每 ${INK.every/1000}s`;
 }
 async function tick(){
   try{
     const h={Authorization:"Bearer "+INK.t};
     if(etag)h["If-None-Match"]=etag;
     const r=await fetch("/v1/state",{headers:h});
+    if(r.status==401){fail(true,"token 不正确：请在渠道管理里更新 token");return;}
     if(r.status==304){fail(false);stamp();return;}
     etag=r.headers.get("ETag")||"";
     const st=await r.json();const j=JSON.stringify(st);
@@ -423,8 +427,9 @@ class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt, *args):
+        line = re.sub(r"([?&])t=[^&\s\"]+", r"\1t=***", fmt % args)
         sys.stderr.write("{} {} {}\n".format(
-            time.strftime("%Y-%m-%d %H:%M:%S"), self.client_address[0], fmt % args))
+            time.strftime("%Y-%m-%d %H:%M:%S"), self.client_address[0], line))
 
     def handle(self):
         try:
