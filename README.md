@@ -51,8 +51,8 @@ launchctl load ~/Library/LaunchAgents/com.kang.inkdash.plist
 ## 电纸书端
 
 ```bash
-cd app && ./build.sh 1.7     # 产出 inkdash-v1.7.apk（约 29KB）
-adb install -r inkdash-v1.7.apk
+cd app && ./build.sh 1.8     # 产出 inkdash-v1.8.apk（约 29KB）
+adb install -r inkdash-v1.8.apk
 ```
 
 注意：构建固定使用 JDK 17（`~/Library/Java/JavaVirtualMachines/ms-17.0.16`）。JDK 24 的 javac 会生成空 synthetic `$1` 类，触发 build-tools 34 d8 的 NPE。
@@ -61,9 +61,11 @@ v1.3 起 App 是 **WebView 壳**：看板页面由 daemon 服务端渲染（`GET
 
 ### 多渠道连接（v1.5）
 
-App 内可配置多个命名渠道（如「书房WiFi」「蓝牙」），每个渠道独立保存 host/端口/token，**页面只展示当前选用渠道**。入口：页内底部导航末尾「渠道」（仅 App 内显示）、长按看板页、或兜底报错页按钮；渠道列表里「使用」即切换。旧版单连接配置自动迁移为名为 WiFi 的渠道。
+App 内可配置多个命名渠道（如「书房WiFi」「蓝牙」），每个渠道独立保存 host/端口/token，**页面只展示当前选用渠道**。入口：原生底栏「渠道」键、长按看板页、或兜底报错页按钮；渠道列表里「使用」即切换。旧版单连接配置自动迁移为名为 WiFi 的渠道。
 
-v1.6 起隐藏系统 ActionBar 与状态/导航栏（沉浸式全屏），撤掉原生底部按钮栏，**整屏都是展示面板**；页头压缩为单行（左汇总、右更新时间）。
+v1.6 起隐藏系统 ActionBar 与状态/导航栏（沉浸式全屏）；页头压缩为单行（左汇总、右更新时间）。
+
+v1.8 起**功能栏封装在 APK 内**：原生底栏 = 5 个视图键 + 渠道键，固定不随网页滚动；视图切换经 JS bridge（`setView`）无刷新完成，选择落 SharedPreferences 记忆；网页内导航仅浏览器模式显示（固定视口底，body 预留 46px 防遮挡）。
 
 App 图标源为 `app/tools/icon.svg`：圆角方形被墨水 S 曲线分成黑/白两半（电纸书双稳态），一根圆头横条跨曲线反色（InkDash 的 dash），外描边保证白底启动器上轮廓完整。改图标后跑 `app/tools/render-icon.sh` 重生成五档 mipmap。
 
@@ -92,7 +94,7 @@ python3 daemon/inkdashd.py view big       # 大字：只突出待确认/运行�
 python3 daemon/inkdashd.py view paper     # 报刊：衬线报纸风，harness 作 kicker
 ```
 
-刷新间隔用 URL 参数 `every`（毫秒，5000~600000）调整，如 `/?t=xxx&view=big&every=30000`。底部导航**固定在视口底**，不随内容滚动；body 预留 46px 底边距防止末条内容被遮。
+刷新间隔用 URL 参数 `every`（毫秒，5000~600000）调整，如 `/?t=xxx&view=big&every=30000`。浏览器模式下页内导航固定视口底、不随内容滚动；App 内改用原生底栏。
 
 ### harness logo
 

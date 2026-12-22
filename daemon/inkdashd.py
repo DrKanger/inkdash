@@ -269,7 +269,7 @@ nav a.on{background:#000;color:#fff}
 """
 
 JS = """
-const INK=window.INK;let VIEW=INK.view;let last="",etag="";
+const INK=window.INK;let VIEW=INK.view;let last="",etag="",lastState=null;
 const VIEWS=[["cards","卡片"],["compact","紧凑"],["grid","磁贴"],["big","大字"],["paper","报刊"]];
 const LABEL={running:"运行中",waiting_input:"待确认",done:"完成",stale:"失联",idle:"空闲"};
 const LOGO={claude:"claude.svg",anthropic:"claude.svg",codex:"openai.svg",openai:"openai.svg",gpt:"openai.svg",chatgpt:"openai.svg",antigravity:"antigravity.png",qoder:"qoder.png",cursor:"cursor.png",gemini:"gemini.svg"};
@@ -304,11 +304,10 @@ function paper(ss){return ss.map(s=>`<div class="art${s.status=="waiting_input"?
 ${s.detail?`<div class="detail">${esc(s.detail)}</div>`:""}</div>`).join("")||empty();}
 const RENDER={cards,compact,grid,big,paper};
 function nav(){
-  const items=VIEWS.map(([v,label])=>
-    `<a href="/?t=${INK.t}&view=${v}&every=${INK.every}" class="${v==VIEW?"on":""}">${label}</a>`);
-  if(window.Android)items.push(`<a href="#" onclick="Android.openSettings();return false">渠道</a>`);
-  document.getElementById("nav").innerHTML=items.join("");
+  document.getElementById("nav").innerHTML=VIEWS.map(([v,label])=>
+    `<a href="/?t=${INK.t}&view=${v}&every=${INK.every}" class="${v==VIEW?"on":""}">${label}</a>`).join("");
 }
+function setView(v){VIEW=v;if(lastState)render(lastState);}
 function render(st){
   const m=st.summary;
   document.getElementById("sum").textContent=
@@ -335,12 +334,17 @@ async function tick(){
     if(r.status==401){fail(true,"token 不正确：请在渠道管理里更新 token");return;}
     if(r.status==304){fail(false);stamp();return;}
     etag=r.headers.get("ETag")||"";
-    const st=await r.json();const j=JSON.stringify(st);
+    const st=await r.json();lastState=st;const j=JSON.stringify(st);
     if(j!==last){last=j;render(st);}
     fail(false);stamp();
   }catch(e){fail(true);}
 }
 nav();tick();setInterval(tick,INK.every);
+if(window.Android){
+  document.getElementById("nav").style.display="none";
+  document.body.style.paddingBottom="0";
+  Android.onView(VIEW);
+}
 """
 
 PAGE = """<!doctype html><html><head><meta charset="utf-8">

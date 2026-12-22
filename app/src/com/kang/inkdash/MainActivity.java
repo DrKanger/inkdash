@@ -34,7 +34,11 @@ public class MainActivity extends Activity implements View.OnClickListener {
     private Spinner kindSpinner;
     private JSONArray channels = new JSONArray();
     private String active = "";
+    private String currentView = "";
     private int editing = -1;
+    private static final int[] BAR_IDS = {R.id.bar_cards, R.id.bar_compact, R.id.bar_grid,
+            R.id.bar_big, R.id.bar_paper};
+    private static final String[] BAR_VIEWS = {"cards", "compact", "grid", "big", "paper"};
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,6 +69,10 @@ public class MainActivity extends Activity implements View.OnClickListener {
         findViewById(R.id.save_btn).setOnClickListener(this);
         findViewById(R.id.cancel_btn).setOnClickListener(this);
         findViewById(R.id.add_btn).setOnClickListener(this);
+        for (int id : BAR_IDS) findViewById(id).setOnClickListener(this);
+        findViewById(R.id.bar_channels).setOnClickListener(this);
+        currentView = sp().getString("view", "");
+        highlight(currentView);
         loadChannels();
     }
 
@@ -75,6 +83,8 @@ public class MainActivity extends Activity implements View.OnClickListener {
             saveChannel();
         } else if (id == R.id.cancel_btn) {
             formView.setVisibility(View.GONE);
+        } else if (id == R.id.bar_channels) {
+            showManager();
         } else if (id == R.id.add_btn) {
             editing = -1;
             ((EditText) findViewById(R.id.name_input)).setText("");
@@ -83,6 +93,29 @@ public class MainActivity extends Activity implements View.OnClickListener {
             ((EditText) findViewById(R.id.port_input)).setText("7788");
             ((EditText) findViewById(R.id.token_input)).setText("");
             formView.setVisibility(View.VISIBLE);
+        } else {
+            for (int i = 0; i < BAR_IDS.length; i++) {
+                if (id == BAR_IDS[i]) {
+                    switchView(BAR_VIEWS[i]);
+                    break;
+                }
+            }
+        }
+    }
+
+    private void switchView(String name) {
+        currentView = name;
+        sp().edit().putString("view", name).apply();
+        webView.evaluateJavascript("setView('" + name + "')", null);
+        highlight(name);
+    }
+
+    private void highlight(String name) {
+        for (int i = 0; i < BAR_IDS.length; i++) {
+            Button b = findViewById(BAR_IDS[i]);
+            boolean on = BAR_VIEWS[i].equals(name);
+            b.setBackgroundColor(on ? 0xFF000000 : 0xFFFFFFFF);
+            b.setTextColor(on ? 0xFFFFFFFF : 0xFF000000);
         }
     }
 
@@ -304,7 +337,8 @@ public class MainActivity extends Activity implements View.OnClickListener {
         }
         String url = "http://" + c.optString("host") + ":" + c.optInt("port", 7788)
                 + "/?t=" + Uri.encode(c.optString("token"))
-                + "&ch=" + Uri.encode(c.optString("name"));
+                + "&ch=" + Uri.encode(c.optString("name"))
+                + (currentView.isEmpty() ? "" : "&view=" + currentView);
         webView.loadUrl(url);
     }
 
@@ -315,6 +349,13 @@ public class MainActivity extends Activity implements View.OnClickListener {
         public boolean shouldOverrideUrlLoading(WebView view, String url) {
             view.loadUrl(url);
             return true;
+        }
+
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            if (!currentView.isEmpty() && url.startsWith("http")) {
+                view.evaluateJavascript("setView('" + currentView + "')", null);
+            }
         }
 
         @Override
@@ -394,6 +435,15 @@ public class MainActivity extends Activity implements View.OnClickListener {
             + "<div class=\"ch\">当前渠道：%s</div></body></html>";
 
     public class Bridge {
+        @JavascriptInterface
+        public void onView(String view) {
+            runOnUiThread(() -> {
+                currentView = view;
+                sp().edit().putString("view", view).apply();
+                highlight(view);
+            });
+        }
+
         @JavascriptInterface
         public void retry() {
             runOnUiThread(() -> loadDash());
