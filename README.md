@@ -92,7 +92,7 @@ python3 daemon/inkdashd.py view big       # 大字：只突出待确认/运行�
 python3 daemon/inkdashd.py view paper     # 报刊：衬线报纸风，harness 作 kicker
 ```
 
-刷新间隔用 URL 参数 `every`（毫秒，5000~600000）调整，如 `/?t=xxx&view=big&every=30000`。
+刷新间隔用 URL 参数 `every`（毫秒，5000~600000）调整，如 `/?t=xxx&view=big&every=30000`。底部导航**固定在视口底**，不随内容滚动；body 预留 46px 底边距防止末条内容被遮。
 
 ### harness logo
 

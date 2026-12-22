@@ -220,13 +220,13 @@ STORE = Store()
 
 CSS = """
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:#000;font-family:sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:#000;font-family:sans-serif;-webkit-text-size-adjust:100%;padding-bottom:46px}
 header{padding:8px 12px 6px;border-bottom:3px solid #000;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 h1{font-size:17px;margin:0;letter-spacing:1px}
 #sub{font-size:10px;text-align:right;max-width:46%}
 #err{display:none;background:#000;color:#fff;padding:6px 14px;font-weight:700;font-size:14px}
 #root{padding:12px 12px 4px}
-nav{display:flex;border-top:2px solid #000;margin-top:8px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;border-top:2px solid #000;background:#fff}
 nav a{flex:1;text-align:center;padding:9px 0;font-size:13px;font-weight:700;text-decoration:none;color:#000;border-right:1px solid #000}
 nav a:last-child{border-right:0}
 nav a.on{background:#000;color:#fff}
