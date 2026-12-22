@@ -224,7 +224,7 @@ body{margin:0;background:#fff;color:#000;font-family:sans-serif;-webkit-text-siz
 header{padding:8px 12px 6px;border-bottom:3px solid #000;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 h1{font-size:17px;margin:0;letter-spacing:1px}
 #sub{font-size:10px;text-align:right;max-width:46%}
-#err{display:none;background:#000;color:#fff;padding:6px 14px;font-weight:700;font-size:14px}
+#err{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border:3px solid #000;padding:16px 22px;font-weight:700;font-size:16px;text-align:center;max-width:80%;z-index:9}
 #root{padding:12px 12px 4px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;border-top:2px solid #000;background:#fff}
 nav a{flex:1;text-align:center;padding:9px 0;font-size:13px;font-weight:700;text-decoration:none;color:#000;border-right:1px solid #000}
@@ -269,7 +269,7 @@ nav a.on{background:#000;color:#fff}
 """
 
 JS = """
-const INK=window.INK;let VIEW=INK.view;let last="",etag="",lastState=null;
+const INK=window.INK;let VIEW=INK.view;let last="",etag="";
 const VIEWS=[["cards","卡片"],["compact","紧凑"],["grid","磁贴"],["big","大字"],["paper","报刊"]];
 const LABEL={running:"运行中",waiting_input:"待确认",done:"完成",stale:"失联",idle:"空闲"};
 const LOGO={claude:"claude.svg",anthropic:"claude.svg",codex:"openai.svg",openai:"openai.svg",gpt:"openai.svg",chatgpt:"openai.svg",antigravity:"antigravity.png",qoder:"qoder.png",cursor:"cursor.png",gemini:"gemini.svg"};
@@ -307,7 +307,6 @@ function nav(){
   document.getElementById("nav").innerHTML=VIEWS.map(([v,label])=>
     `<a href="/?t=${INK.t}&view=${v}&every=${INK.every}" class="${v==VIEW?"on":""}">${label}</a>`).join("");
 }
-function setView(v){VIEW=v;if(lastState)render(lastState);}
 function render(st){
   const m=st.summary;
   document.getElementById("sum").textContent=
@@ -334,7 +333,7 @@ async function tick(){
     if(r.status==401){fail(true,"token 不正确：请在渠道管理里更新 token");return;}
     if(r.status==304){fail(false);stamp();return;}
     etag=r.headers.get("ETag")||"";
-    const st=await r.json();lastState=st;const j=JSON.stringify(st);
+    const st=await r.json();const j=JSON.stringify(st);
     if(j!==last){last=j;render(st);}
     fail(false);stamp();
   }catch(e){fail(true);}
@@ -343,7 +342,6 @@ nav();tick();setInterval(tick,INK.every);
 if(window.Android){
   document.getElementById("nav").style.display="none";
   document.body.style.paddingBottom="0";
-  Android.onView(VIEW);
 }
 """
 

@@ -34,11 +34,8 @@ public class MainActivity extends Activity implements View.OnClickListener {
     private Spinner kindSpinner;
     private JSONArray channels = new JSONArray();
     private String active = "";
-    private String currentView = "";
     private int editing = -1;
-    private static final int[] BAR_IDS = {R.id.bar_cards, R.id.bar_compact, R.id.bar_grid,
-            R.id.bar_big, R.id.bar_paper};
-    private static final String[] BAR_VIEWS = {"cards", "compact", "grid", "big", "paper"};
+    private View loadingPanel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,6 +46,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
         formView = findViewById(R.id.channel_form);
         channelList = findViewById(R.id.channel_list);
         webView = findViewById(R.id.webview);
+        loadingPanel = findViewById(R.id.loading_panel);
         kindSpinner = findViewById(R.id.kind_spinner);
         ArrayAdapter<String> kinds = new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_item, new String[]{"WiFi / 局域网", "蓝牙 PAN"});
@@ -69,10 +67,8 @@ public class MainActivity extends Activity implements View.OnClickListener {
         findViewById(R.id.save_btn).setOnClickListener(this);
         findViewById(R.id.cancel_btn).setOnClickListener(this);
         findViewById(R.id.add_btn).setOnClickListener(this);
-        for (int id : BAR_IDS) findViewById(id).setOnClickListener(this);
-        findViewById(R.id.bar_channels).setOnClickListener(this);
-        currentView = sp().getString("view", "");
-        highlight(currentView);
+        findViewById(R.id.bar_refresh).setOnClickListener(this);
+        findViewById(R.id.bar_settings).setOnClickListener(this);
         loadChannels();
     }
 
@@ -83,8 +79,10 @@ public class MainActivity extends Activity implements View.OnClickListener {
             saveChannel();
         } else if (id == R.id.cancel_btn) {
             formView.setVisibility(View.GONE);
-        } else if (id == R.id.bar_channels) {
+        } else if (id == R.id.bar_settings) {
             showManager();
+        } else if (id == R.id.bar_refresh) {
+            loadDash();
         } else if (id == R.id.add_btn) {
             editing = -1;
             ((EditText) findViewById(R.id.name_input)).setText("");
@@ -93,29 +91,6 @@ public class MainActivity extends Activity implements View.OnClickListener {
             ((EditText) findViewById(R.id.port_input)).setText("7788");
             ((EditText) findViewById(R.id.token_input)).setText("");
             formView.setVisibility(View.VISIBLE);
-        } else {
-            for (int i = 0; i < BAR_IDS.length; i++) {
-                if (id == BAR_IDS[i]) {
-                    switchView(BAR_VIEWS[i]);
-                    break;
-                }
-            }
-        }
-    }
-
-    private void switchView(String name) {
-        currentView = name;
-        sp().edit().putString("view", name).apply();
-        webView.evaluateJavascript("setView('" + name + "')", null);
-        highlight(name);
-    }
-
-    private void highlight(String name) {
-        for (int i = 0; i < BAR_IDS.length; i++) {
-            Button b = findViewById(BAR_IDS[i]);
-            boolean on = BAR_VIEWS[i].equals(name);
-            b.setBackgroundColor(on ? 0xFF000000 : 0xFFFFFFFF);
-            b.setTextColor(on ? 0xFFFFFFFF : 0xFF000000);
         }
     }
 
@@ -201,6 +176,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
     }
 
     private void showManager() {
+        loadingPanel.setVisibility(View.GONE);
         setupPanel.setVisibility(View.VISIBLE);
         dashPanel.setVisibility(View.GONE);
         formView.setVisibility(View.GONE);
@@ -335,10 +311,12 @@ public class MainActivity extends Activity implements View.OnClickListener {
             showManager();
             return;
         }
+        ((TextView) findViewById(R.id.loading_sub)).setText("正在连接 · " + c.optString("name")
+                + "（" + c.optString("host") + ":" + c.optInt("port", 7788) + "）");
+        loadingPanel.setVisibility(View.VISIBLE);
         String url = "http://" + c.optString("host") + ":" + c.optInt("port", 7788)
                 + "/?t=" + Uri.encode(c.optString("token"))
-                + "&ch=" + Uri.encode(c.optString("name"))
-                + (currentView.isEmpty() ? "" : "&view=" + currentView);
+                + "&ch=" + Uri.encode(c.optString("name"));
         webView.loadUrl(url);
     }
 
@@ -353,8 +331,8 @@ public class MainActivity extends Activity implements View.OnClickListener {
 
         @Override
         public void onPageFinished(WebView view, String url) {
-            if (!currentView.isEmpty() && url.startsWith("http")) {
-                view.evaluateJavascript("setView('" + currentView + "')", null);
+            if (url.startsWith("http")) {
+                loadingPanel.setVisibility(View.GONE);
             }
         }
 
@@ -406,6 +384,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
     }
 
     private void showError(String title, String detail) {
+        loadingPanel.setVisibility(View.GONE);
         JSONObject c = activeChannel();
         String ch = c == null ? "未配置" : c.optString("name") + "（" + kindLabel(c.optString("kind"))
                 + "）→ " + c.optString("host") + ":" + c.optInt("port", 7788);
@@ -415,15 +394,17 @@ public class MainActivity extends Activity implements View.OnClickListener {
 
     private static final String ERROR_HTML = "<!doctype html><html><head><meta charset=\"utf-8\">"
             + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-            + "<style>body{margin:0;background:#fff;color:#000;font-family:sans-serif;padding:18px}"
-            + "h1{font-size:24px;margin:0;border-bottom:3px solid #000;padding-bottom:10px}"
-            + ".why{font-size:15px;margin:12px 0;line-height:1.6}"
+            + "<style>body{margin:0;background:#fff;color:#000;font-family:sans-serif;padding:24px;"
+            + "height:100vh;box-sizing:border-box;display:flex;align-items:center;justify-content:center}"
+            + ".box{width:100%;max-width:520px}"
+            + "h1{font-size:24px;margin:0;border-bottom:3px solid #000;padding-bottom:10px;text-align:center}"
+            + ".why{font-size:15px;margin:12px 0;line-height:1.6;text-align:center}"
             + "ul{font-size:14px;line-height:1.9;padding-left:20px;margin:8px 0}"
             + ".btns a{display:block;border:2px solid #000;text-align:center;padding:12px;margin:10px 0;"
             + "font-size:16px;font-weight:700;color:#000;text-decoration:none}"
             + ".btns a.main{background:#000;color:#fff}"
-            + ".ch{font-size:12px;margin-top:14px;border-top:1px solid #000;padding-top:8px}</style></head><body>"
-            + "<h1>%s</h1><div class=\"why\">%s</div>"
+            + ".ch{font-size:12px;margin-top:14px;border-top:1px solid #000;padding-top:8px;text-align:center}</style></head><body>"
+            + "<div class=\"box\"><h1>%s</h1><div class=\"why\">%s</div>"
             + "<ul><li>电脑是否开机、daemon 是否在跑：python3 inkdashd.py serve</li>"
             + "<li>WiFi 渠道：电纸书与电脑是否在同一局域网</li>"
             + "<li>蓝牙渠道：是否已配对并开启蓝牙 PAN 共享</li>"
@@ -432,18 +413,9 @@ public class MainActivity extends Activity implements View.OnClickListener {
             + "<a class=\"main\" href=\"#\" onclick=\"Android.retry();return false\">重试连接</a>"
             + "<a href=\"#\" onclick=\"Android.pickChannel();return false\">切换渠道</a>"
             + "<a href=\"#\" onclick=\"Android.openSettings();return false\">渠道管理</a></div>"
-            + "<div class=\"ch\">当前渠道：%s</div></body></html>";
+            + "<div class=\"ch\">当前渠道：%s</div></div></body></html>";
 
     public class Bridge {
-        @JavascriptInterface
-        public void onView(String view) {
-            runOnUiThread(() -> {
-                currentView = view;
-                sp().edit().putString("view", view).apply();
-                highlight(view);
-            });
-        }
-
         @JavascriptInterface
         public void retry() {
             runOnUiThread(() -> loadDash());

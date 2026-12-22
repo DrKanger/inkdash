@@ -51,8 +51,8 @@ launchctl load ~/Library/LaunchAgents/com.kang.inkdash.plist
 ## 电纸书端
 
 ```bash
-cd app && ./build.sh 1.8     # 产出 inkdash-v1.8.apk（约 29KB）
-adb install -r inkdash-v1.8.apk
+cd app && ./build.sh 1.9     # 产出 inkdash-v1.9.apk（约 29KB）
+adb install -r inkdash-v1.9.apk
 ```
 
 注意：构建固定使用 JDK 17（`~/Library/Java/JavaVirtualMachines/ms-17.0.16`）。JDK 24 的 javac 会生成空 synthetic `$1` 类，触发 build-tools 34 d8 的 NPE。
@@ -65,7 +65,7 @@ App 内可配置多个命名渠道（如「书房WiFi」「蓝牙」），每个
 
 v1.6 起隐藏系统 ActionBar 与状态/导航栏（沉浸式全屏）；页头压缩为单行（左汇总、右更新时间）。
 
-v1.8 起**功能栏封装在 APK 内**：原生底栏 = 5 个视图键 + 渠道键，固定不随网页滚动；视图切换经 JS bridge（`setView`）无刷新完成，选择落 SharedPreferences 记忆；网页内导航仅浏览器模式显示（固定视口底，body 预留 46px 防遮挡）。
+v1.8 起**功能栏封装在 APK 内**，原生底栏固定不随网页滚动。v1.9 起底栏只保留 **刷新 / 设置** 两键：视图风格不在设备端切换，统一由发送端 `inkdashd.py view` 配置；网页内导航仅浏览器模式显示（固定视口底，body 预留 46px 防遮挡）。进入 App 先显示原生加载页（图标 + 当前渠道地址），页面加载完成或失败后自动隐藏。
 
 App 图标源为 `app/tools/icon.svg`：圆角方形被墨水 S 曲线分成黑/白两半（电纸书双稳态），一根圆头横条跨曲线反色（InkDash 的 dash），外描边保证白底启动器上轮廓完整。改图标后跑 `app/tools/render-icon.sh` 重生成五档 mipmap。
 
@@ -80,11 +80,11 @@ WiFi 与蓝牙渠道可随时互切；蓝牙带宽低但状态 JSON 仅几百字
 
 ### 连接失败兜底（v1.5）
 
-主页面加载失败不再显示浏览器报错页，而是黑白兜底页：按错误类型给出原因（连不上电脑 / 连接超时 / 地址解析失败 / token 不正确 / HTTP 错误码），附排查清单（daemon 是否在跑、是否同局域网、蓝牙是否配对、IP/token 核对），以及「重试连接 / 切换渠道 / 渠道管理」三个按钮。运行中轮询失败则页内横幅提示「与电脑失联（渠道 X），重试中…」，恢复后自动消失。
+主页面加载失败不再显示浏览器报错页，而是黑白兜底页：按错误类型给出原因（连不上电脑 / 连接超时 / 地址解析失败 / token 不正确 / HTTP 错误码），附排查清单（daemon 是否在跑、是否同局域网、蓝牙是否配对、IP/token 核对），以及「重试连接 / 切换渠道 / 渠道管理」三个按钮。v1.9 起兜底页整体**居中**显示；运行中轮询失败则页面中央提示「与电脑失联（渠道 X），重试中…」，恢复后自动消失。
 
 ### 展示形式（电脑端配置）
 
-五种视图，页面底部导航栏可直接点切换，或设为默认：
+五种视图，由发送端配置（v1.9 起设备端不再提供切换按钮）：
 
 ```bash
 python3 daemon/inkdashd.py view cards     # 卡片列表（默认）：边框卡片，待确认整卡反白
@@ -94,7 +94,7 @@ python3 daemon/inkdashd.py view big       # 大字：只突出待确认/运行�
 python3 daemon/inkdashd.py view paper     # 报刊：衬线报纸风，harness 作 kicker
 ```
 
-刷新间隔用 URL 参数 `every`（毫秒，5000~600000）调整，如 `/?t=xxx&view=big&every=30000`。浏览器模式下页内导航固定视口底、不随内容滚动；App 内改用原生底栏。
+刷新间隔用 URL 参数 `every`（毫秒，5000~600000）调整，如 `/?t=xxx&view=big&every=30000`。浏览器模式下页内导航固定视口底、不随内容滚动；App 内底栏仅刷新/设置两键。
 
 ### harness logo
 
