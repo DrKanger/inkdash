@@ -49,11 +49,12 @@ const codexDebug = {...codex, codex_latest_hook: 'Stop', codex_hooks: {
 }};
 assert.equal((codexHookOptions().match(/<option/g) || []).length, 15);
 assert.match(codexHookDetails(codexDebug), /stop_hook_active<\/code><\/dt><dd>false<\/dd>/);
-const root = {before() {}, querySelectorAll() { return []; }};
+const root = {before() {}, after() {}, querySelectorAll() { return []; }};
 const elements = {nav: {}, root, sum: {}};
 let select, onChange;
 global.document = {
   getElementById(id) { return elements[id]; },
+  querySelector() { return null; },
   createElement() {
     return (select = {querySelector() { return {addEventListener(_, cb) { onChange = cb; }}; }});
   }

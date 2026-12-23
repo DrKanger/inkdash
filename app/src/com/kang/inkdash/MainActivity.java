@@ -36,6 +36,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
     private String active = "";
     private int editing = -1;
     private View loadingPanel;
+    private String appView = "cards";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,8 +68,11 @@ public class MainActivity extends Activity implements View.OnClickListener {
         findViewById(R.id.save_btn).setOnClickListener(this);
         findViewById(R.id.cancel_btn).setOnClickListener(this);
         findViewById(R.id.add_btn).setOnClickListener(this);
-        findViewById(R.id.bar_refresh).setOnClickListener(this);
+        findViewById(R.id.bar_debug).setOnClickListener(this);
+        findViewById(R.id.bar_cards).setOnClickListener(this);
         findViewById(R.id.bar_settings).setOnClickListener(this);
+        appView = "debug".equals(sp().getString("app_view", "cards")) ? "debug" : "cards";
+        highlightBar();
         loadChannels();
     }
 
@@ -81,8 +85,10 @@ public class MainActivity extends Activity implements View.OnClickListener {
             formView.setVisibility(View.GONE);
         } else if (id == R.id.bar_settings) {
             showManager();
-        } else if (id == R.id.bar_refresh) {
-            loadDash();
+        } else if (id == R.id.bar_debug) {
+            switchView("debug");
+        } else if (id == R.id.bar_cards) {
+            switchView("cards");
         } else if (id == R.id.add_btn) {
             editing = -1;
             ((EditText) findViewById(R.id.name_input)).setText("");
@@ -92,6 +98,24 @@ public class MainActivity extends Activity implements View.OnClickListener {
             ((EditText) findViewById(R.id.token_input)).setText("");
             formView.setVisibility(View.VISIBLE);
         }
+    }
+
+    // 底栏视图切换只作用于本机 App，不改 daemon 配置与浏览器默认视图
+    private void switchView(String view) {
+        appView = view;
+        sp().edit().putString("app_view", view).apply();
+        highlightBar();
+        webView.evaluateJavascript("if(window.setView)setView('" + view + "')", null);
+    }
+
+    private void highlightBar() {
+        Button cards = findViewById(R.id.bar_cards);
+        Button debug = findViewById(R.id.bar_debug);
+        boolean onCards = "cards".equals(appView);
+        cards.setBackgroundColor(onCards ? 0xFF000000 : 0xFFFFFFFF);
+        cards.setTextColor(onCards ? 0xFFFFFFFF : 0xFF000000);
+        debug.setBackgroundColor(onCards ? 0xFFFFFFFF : 0xFF000000);
+        debug.setTextColor(onCards ? 0xFF000000 : 0xFFFFFFFF);
     }
 
     private void hideSystemBars() {
@@ -316,6 +340,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
         loadingPanel.setVisibility(View.VISIBLE);
         String url = "http://" + c.optString("host") + ":" + c.optInt("port", 7788)
                 + "/?t=" + Uri.encode(c.optString("token"))
+                + "&view=" + appView
                 + "&ch=" + Uri.encode(c.optString("name"));
         webView.loadUrl(url);
     }

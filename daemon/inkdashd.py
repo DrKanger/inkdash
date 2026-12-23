@@ -670,6 +670,9 @@ function debug(st){
 }
 function nav(){
   const menu=document.getElementById("nav");
+  const old=document.querySelector(".debug-controls");
+  if(old)old.remove();
+  const root=document.getElementById("root");
   if(VIEW==="debug"){
     const filters=document.createElement("div");
     filters.className="debug-controls";
@@ -678,7 +681,9 @@ function nav(){
       codexHookFilter=e.target.value;
       if(last)render(JSON.parse(last));
     });
-    document.getElementById("root").before(menu,filters);
+    root.before(menu,filters);
+  }else{
+    root.after(menu);
   }
   menu.innerHTML=VIEWS.map(([v,label])=>
     `<a href="/?t=${INK.t}&view=${v}&every=${INK.every}" class="${v==VIEW?"on":""}">${label}</a>`).join("");
@@ -715,6 +720,12 @@ async function tick(){
     if(j!==last){last=j;render(st);}
     fail(false);stamp();
   }catch(e){fail(true);}
+}
+function setView(v){
+  if(v!=="debug"&&!RENDER[v])return;
+  VIEW=v;last="";etag="";
+  nav();
+  tick();
 }
 nav();tick();setInterval(tick,INK.every);
 if(window.Android){
