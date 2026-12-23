@@ -428,8 +428,11 @@ public class MainActivity extends Activity implements View.OnClickListener {
         JSONObject c = activeChannel();
         String ch = c == null ? "未配置" : c.optString("name") + "（" + kindLabel(c.optString("kind"))
                 + "）→ " + c.optString("host") + ":" + c.optInt("port", 7788);
-        webView.loadDataWithBaseURL(null, String.format(ERROR_HTML, title, detail, ch),
-                "text/html", "utf-8", null);
+        // CSS 里有字面 %，String.format 会把它当格式符抛异常，改用占位符替换
+        String html = ERROR_HTML.replace("__TITLE__", title)
+                .replace("__DETAIL__", detail)
+                .replace("__CH__", ch);
+        webView.loadDataWithBaseURL(null, html, "text/html", "utf-8", null);
     }
 
     private static final String ERROR_HTML = "<!doctype html><html><head><meta charset=\"utf-8\">"
@@ -444,7 +447,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
             + "font-size:16px;font-weight:700;color:#000;text-decoration:none}"
             + ".btns a.main{background:#000;color:#fff}"
             + ".ch{font-size:12px;margin-top:14px;border-top:1px solid #000;padding-top:8px;text-align:center}</style></head><body>"
-            + "<div class=\"box\"><h1>%s</h1><div class=\"why\">%s</div>"
+            + "<div class=\"box\"><h1>__TITLE__</h1><div class=\"why\">__DETAIL__</div>"
             + "<ul><li>电脑是否开机、daemon 是否在跑：python3 inkdashd.py serve</li>"
             + "<li>WiFi 渠道：电纸书与电脑是否在同一局域网</li>"
             + "<li>蓝牙渠道：是否已配对并开启蓝牙 PAN 共享</li>"
@@ -453,7 +456,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
             + "<a class=\"main\" href=\"#\" onclick=\"Android.retry();return false\">重试连接</a>"
             + "<a href=\"#\" onclick=\"Android.pickChannel();return false\">切换渠道</a>"
             + "<a href=\"#\" onclick=\"Android.openSettings();return false\">渠道管理</a></div>"
-            + "<div class=\"ch\">当前渠道：%s</div></div></body></html>";
+            + "<div class=\"ch\">当前渠道：__CH__</div></div></body></html>";
 
     public class Bridge {
         @JavascriptInterface
