@@ -69,8 +69,8 @@ launchctl load ~/Library/LaunchAgents/com.kang.inkdash.plist
 ## 电纸书端
 
 ```bash
-cd app && ./build.sh 2.0     # 产出 inkdash-v2.0.apk（约 29KB）
-adb install -r inkdash-v2.0.apk
+cd app && ./build.sh 2.1     # 产出 inkdash-v2.1.apk（约 29KB）
+adb install -r inkdash-v2.1.apk
 ```
 
 注意：构建固定使用 JDK 17（`~/Library/Java/JavaVirtualMachines/ms-17.0.16`）。JDK 24 的 javac 会生成空 synthetic `$1` 类，触发 build-tools 34 d8 的 NPE。
@@ -79,11 +79,11 @@ v1.3 起 App 是 **WebView 壳**：看板页面由 daemon 服务端渲染（`GET
 
 ### 多渠道连接（v1.5）
 
-App 内可配置多个命名渠道（如「书房WiFi」「蓝牙」），每个渠道独立保存 host/端口/token，**页面只展示当前选用渠道**。入口：原生底栏「渠道」键、长按看板页、或兜底报错页按钮；渠道列表里「使用」即切换。旧版单连接配置自动迁移为名为 WiFi 的渠道。
+App 内可配置多个命名渠道（如「书房WiFi」「蓝牙」），每个渠道独立保存 host/端口/token，**页面只展示当前选用渠道**。入口：原生底栏「设置」键、长按看板页、或兜底报错页按钮；渠道列表里「使用」即切换。旧版单连接配置自动迁移为名为 WiFi 的渠道。
 
 v1.6 起隐藏系统 ActionBar 与状态/导航栏（沉浸式全屏）；页头压缩为单行（左汇总、右更新时间）。
 
-v1.8 起**功能栏封装在 APK 内**，原生底栏固定不随网页滚动。v2.0 起底栏为 **调试 / 卡片 / 设置** 三键：调试/卡片经 JS bridge `setView` 无刷新切换视图，选择落 SharedPreferences，**只作用于本机 App**——不改 daemon 配置、不影响浏览器；浏览器默认视图仍由 `inkdashd.py view` 配置。刷新键移除（15s 自动轮询）。网页内导航仅浏览器模式显示（卡片视图在正文下、调试页在正文上）。进入 App 先显示原生加载页（图标 + 当前渠道地址），页面加载完成或失败后自动隐藏。
+v1.8 起**功能栏封装在 APK 内**，原生底栏固定不随网页滚动。v2.0 起底栏为 **调试 / 卡片 / 设置** 三键：调试/卡片经 JS bridge `setView` 无刷新切换视图，选择落 SharedPreferences，**只作用于本机 App**——不改 daemon 配置、不影响浏览器；浏览器默认视图仍由 `inkdashd.py view` 配置。刷新键移除（15s 自动轮询）。网页内导航仅浏览器模式显示（卡片视图在正文下、调试页在正文上）。进入 App 先显示原生加载页（图标 + 当前渠道地址），页面加载完成或失败后自动隐藏。v2.1 起底栏移出看板面板、**设置页也常驻**：进渠道管理时「设置」键黑底白字高亮，点调试/卡片直接回看板（无可用渠道则留在设置页）。
 
 App 图标源为 `app/tools/icon.svg`：圆角方形被墨水 S 曲线分成黑/白两半（电纸书双稳态），一根圆头横条跨曲线反色（InkDash 的 dash），外描边保证白底启动器上轮廓完整。改图标后跑 `app/tools/render-icon.sh` 重生成五档 mipmap。
 

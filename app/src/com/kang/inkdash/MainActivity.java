@@ -104,6 +104,12 @@ public class MainActivity extends Activity implements View.OnClickListener {
     private void switchView(String view) {
         appView = view;
         sp().edit().putString("app_view", view).apply();
+        if (setupPanel.getVisibility() == View.VISIBLE) {
+            // 设置页点调试/卡片：有可用渠道就回看板，否则留在设置页
+            if (activeChannel() != null) enterDash();
+            else highlightBar();
+            return;
+        }
         highlightBar();
         webView.evaluateJavascript("if(window.setView)setView('" + view + "')", null);
     }
@@ -111,11 +117,18 @@ public class MainActivity extends Activity implements View.OnClickListener {
     private void highlightBar() {
         Button cards = findViewById(R.id.bar_cards);
         Button debug = findViewById(R.id.bar_debug);
-        boolean onCards = "cards".equals(appView);
-        cards.setBackgroundColor(onCards ? 0xFF000000 : 0xFFFFFFFF);
-        cards.setTextColor(onCards ? 0xFFFFFFFF : 0xFF000000);
-        debug.setBackgroundColor(onCards ? 0xFFFFFFFF : 0xFF000000);
-        debug.setTextColor(onCards ? 0xFF000000 : 0xFFFFFFFF);
+        Button settings = findViewById(R.id.bar_settings);
+        boolean onSettings = setupPanel.getVisibility() == View.VISIBLE;
+        boolean onCards = !onSettings && "cards".equals(appView);
+        boolean onDebug = !onSettings && "debug".equals(appView);
+        setBarKey(cards, onCards);
+        setBarKey(debug, onDebug);
+        setBarKey(settings, onSettings);
+    }
+
+    private static void setBarKey(Button b, boolean on) {
+        b.setBackgroundColor(on ? 0xFF000000 : 0xFFFFFFFF);
+        b.setTextColor(on ? 0xFFFFFFFF : 0xFF000000);
     }
 
     private void hideSystemBars() {
@@ -204,6 +217,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
         setupPanel.setVisibility(View.VISIBLE);
         dashPanel.setVisibility(View.GONE);
         formView.setVisibility(View.GONE);
+        highlightBar();
         renderList();
     }
 
@@ -326,6 +340,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
     private void enterDash() {
         setupPanel.setVisibility(View.GONE);
         dashPanel.setVisibility(View.VISIBLE);
+        highlightBar();
         loadDash();
     }
 
