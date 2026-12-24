@@ -7,6 +7,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
+        android:background="#FFFFFF"
         android:keepScreenOn="true">
 
         <ScrollView
@@ -26,15 +27,23 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="连接渠道"
-                    android:textSize="20sp"
+                    android:textColor="#000000"
+                    android:textSize="22sp"
                     android:textStyle="bold" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="3dp"
+                    android:layout_marginTop="6dp"
+                    android:background="#000000" />
 
                 <TextView
                     android:id="@+id/setup_hint"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="6dp"
                     android:text="电脑上执行 python3 inkdashd.py show 查看 IP 与 token；ips 查看各网卡地址。页面只展示当前选用渠道。"
+                    android:textColor="#333333"
                     android:textSize="13sp" />
 
                 <LinearLayout
@@ -48,8 +57,12 @@
                     android:id="@+id/add_btn"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="新增渠道" />
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/btn_outline"
+                    android:text="新增渠道"
+                    android:textColor="#000000"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
                 <LinearLayout
                     android:id="@+id/channel_form"
@@ -63,53 +76,84 @@
                         android:id="@+id/name_input"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/field_bg"
                         android:hint="渠道名，如 书房WiFi / 蓝牙"
                         android:inputType="text"
+                        android:padding="10dp"
+                        android:textColor="#000000"
+                        android:textColorHint="#666666"
                         android:textSize="15sp" />
 
                     <Spinner
                         android:id="@+id/kind_spinner"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content" />
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/field_bg"
+                        android:padding="6dp" />
 
                     <EditText
                         android:id="@+id/host_input"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/field_bg"
                         android:hint="电脑 IP，如 192.168.1.10；蓝牙 PAN 常见 192.168.2.1"
                         android:inputType="text"
+                        android:padding="10dp"
+                        android:textColor="#000000"
+                        android:textColorHint="#666666"
                         android:textSize="15sp" />
 
                     <EditText
                         android:id="@+id/port_input"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/field_bg"
                         android:hint="端口 7788"
                         android:inputType="number"
+                        android:padding="10dp"
                         android:text="7788"
+                        android:textColor="#000000"
+                        android:textColorHint="#666666"
                         android:textSize="15sp" />
 
                     <EditText
                         android:id="@+id/token_input"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/field_bg"
                         android:hint="token（8 位小写字母数字）"
                         android:inputType="text"
+                        android:padding="10dp"
+                        android:textColor="#000000"
+                        android:textColorHint="#666666"
                         android:textSize="15sp" />
 
                     <Button
                         android:id="@+id/save_btn"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="保存并使用" />
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/btn_primary"
+                        android:text="保存并使用"
+                        android:textColor="#FFFFFF"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
 
                     <Button
                         android:id="@+id/cancel_btn"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="取消" />
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/btn_outline"
+                        android:text="取消"
+                        android:textColor="#000000"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>

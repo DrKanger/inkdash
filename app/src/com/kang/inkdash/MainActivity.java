@@ -233,9 +233,15 @@ public class MainActivity extends Activity implements View.OnClickListener {
             }
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setPadding(0, 6, 0, 6);
+            row.setPadding(dp(8), dp(8), dp(8), dp(8));
+            row.setBackgroundResource(R.drawable.row_bg);
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rowLp.setMargins(0, 0, 0, dp(10));
+            row.setLayoutParams(rowLp);
             TextView info = new TextView(this);
-            info.setTextSize(14);
+            info.setTextSize(13);
+            info.setTextColor(0xFF000000);
             String mark = c.optString("name").equals(active) ? "● " : "○ ";
             info.setText(mark + c.optString("name") + " · " + kindLabel(c.optString("kind"))
                     + " · " + c.optString("host") + ":" + c.optInt("port", 7788));
@@ -243,12 +249,12 @@ public class MainActivity extends Activity implements View.OnClickListener {
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             info.setLayoutParams(lp);
             row.addView(info);
-            row.addView(rowButton("使用", v -> {
+            row.addView(rowButton("使用", true, v -> {
                 active = nameAt(idx);
                 persist();
                 enterDash();
             }));
-            row.addView(rowButton("编辑", v -> {
+            row.addView(rowButton("编辑", false, v -> {
                 editing = idx;
                 try {
                     JSONObject e = channels.getJSONObject(idx);
@@ -261,7 +267,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
                 }
                 formView.setVisibility(View.VISIBLE);
             }));
-            row.addView(rowButton("删除", v -> confirmDelete(idx)));
+            row.addView(rowButton("删除", false, v -> confirmDelete(idx)));
             channelList.addView(row);
         }
         if (channels.length() == 0) {
@@ -272,12 +278,25 @@ public class MainActivity extends Activity implements View.OnClickListener {
         }
     }
 
-    private Button rowButton(String text, View.OnClickListener listener) {
+    private Button rowButton(String text, boolean primary, View.OnClickListener listener) {
         Button b = new Button(this);
         b.setText(text);
         b.setTextSize(12);
+        b.setPadding(dp(12), dp(6), dp(12), dp(6));
+        b.setMinimumWidth(0);
+        b.setMinimumHeight(0);
+        b.setBackgroundResource(primary ? R.drawable.btn_primary : R.drawable.btn_outline);
+        b.setTextColor(primary ? 0xFFFFFFFF : 0xFF000000);
         b.setOnClickListener(listener);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(dp(4), 0, 0, 0);
+        b.setLayoutParams(lp);
         return b;
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
     private void confirmDelete(int idx) {
