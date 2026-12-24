@@ -392,9 +392,14 @@ nav a.on{background:#000;color:#fff}
 .card .meta{grid-column:2;grid-row:1}
 .card .session-name{grid-column:1/-1;grid-row:2}
 .card-board{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-width:1280px;margin-inline:auto;align-items:start}
+.card-board .card:only-child{grid-column:1/-1}
 .card-board .card{margin:0;padding:9px 11px;grid-template-columns:minmax(0,1fr);gap:6px}
-.card-board .card-head{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-width:0}
-.card-board .card .meta{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;grid-column:auto;grid-row:auto;white-space:normal}
+.card-board .card-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 12px;min-width:0}
+.card-board .card .card-body{display:flex;flex-wrap:wrap;align-items:flex-start;gap:5px 14px;min-width:0}
+.card-board .card-body .session-name{flex:1 1 240px;min-width:0}
+.card-board .card-statuscol{flex:1 1 200px;min-width:0;border-inline-start:1px solid #000;padding-inline-start:12px}
+@media(max-width:559px){.card-board .card-statuscol{border-inline-start:0;padding-inline-start:0}}
+.card-board .card .meta{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;grid-column:auto;grid-row:auto;white-space:normal;font-size:13px}
 .card-board .harness .lg{width:42px;height:42px}
 .card-board .harness{font-size:17px;gap:8px;min-width:0}
 /* Dark status header links the whole active card without inverting the body. */
@@ -409,7 +414,7 @@ nav a.on{background:#000;color:#fff}
 .card-sections .session-call-sign+.session-id{color:#4a4a4a;border-color:transparent;font-size:10px}
 .card-board .card[data-attention="waiting_input"]{border:4px double #000;box-shadow:none}
 .card-board .card[data-attention="stale"]{border-style:dashed}
-.card-board .task-state{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border:1px solid #000;border-radius:3px;font-size:14px;font-weight:800;line-height:1.25}
+.card-board .task-state{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border:1px solid #000;border-radius:3px;font-size:17px;font-weight:800;line-height:1.25}
 .card-board [data-state="running"]{background:#000;color:#fff}
 .card-board .task-state[data-state="waiting_input"]{background:#000;color:#fff;border-radius:0}
 .card-board .task-state[data-state="stale"],.card-board .child-status[data-state="stale"]{border:1px dashed #000}
@@ -421,9 +426,9 @@ nav a.on{background:#000;color:#fff}
 .card-board .card .session-title{font-size:18px}
 .card-sections{max-width:1280px;margin-inline:auto}
 .card-section+.card-section{margin-top:14px}
-.card-section h2{margin:0 0 6px;padding:0 0 4px;border-bottom:2px solid #000;font-size:16px;line-height:1.3}
-.card-section h2 span{margin-inline-start:6px;font-size:13px;font-weight:600}
-.card-board .group-status{font-size:13px;font-weight:800;line-height:1.4}
+.card-section h2{margin:0 0 6px;padding:0 0 4px;border-bottom:2px solid #000;font-size:18px;line-height:1.3}
+.card-section h2 span{margin-inline-start:6px;font-size:14px;font-weight:700}
+.card-board .group-status{font-size:14px;font-weight:800;line-height:1.45}
 .done-list{list-style:none;margin:0;padding:0}
 .done-list li{min-width:0;border-bottom:1px solid #999}
 .done-row{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;padding:6px 4px;font-size:13px;min-width:0}
@@ -566,12 +571,14 @@ function boardCard({main:s,children,key},attention){
   const status=attention==="other"?s.status:attention;
   const symbol=STATE_MARK.get(status);
   const state=`<span class="task-state" data-state="${esc(status)}">${symbol?`<span aria-hidden="true">${symbol}</span>`:""}${esc(LABEL[status]||status)}</span>`;
+  const groupStatus=childrenSummary.length||(status!==s.status&&status==="stale")
+    ?`<div class="group-status">${esc([mainSummary,...childrenSummary].join(" · "))}</div>`:"";
+  const statusCol=[groupStatus,boardDetail(s)].filter(Boolean).join("");
   return `<article class="session card" data-attention="${attention}">
     <div class="card-head">${boardIdentity(s)}
       <span class="meta">${status?state:"主会话未上报"}${s.status?` <span class="card-age">${el(s.elapsed_s)}</span>`:""}</span></div>
-    ${boardName(s)}
-    ${childrenSummary.length||(status!==s.status&&status==="stale")?`<div class="group-status">${esc([mainSummary,...childrenSummary].join(" · "))}</div>`:""}
-    ${boardDetail(s)}${childrenStrip([...waiting,...running,...children.filter(c=>!active(c))],key,true)}</article>`;
+    <div class="card-body">${boardName(s)}${statusCol?`<div class="card-statuscol">${statusCol}</div>`:""}</div>
+    ${childrenStrip([...waiting,...running,...children.filter(c=>!active(c))],key,true)}</article>`;
 }
 function doneRow({main:s,children,key}){
   const detail=boardDetail(s);
