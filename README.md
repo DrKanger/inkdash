@@ -69,8 +69,8 @@ launchctl load ~/Library/LaunchAgents/com.kang.inkdash.plist
 ## 电纸书端
 
 ```bash
-cd app && ./build.sh 2.2     # 产出 inkdash-v2.2.apk（约 29KB）
-adb install -r inkdash-v2.2.apk
+cd app && ./build.sh 0.2     # 产出 inkdash-v0.2.apk（约 29KB）
+adb install -r inkdash-v0.2.apk
 ```
 
 注意：构建固定使用 JDK 17（`~/Library/Java/JavaVirtualMachines/ms-17.0.16`）。JDK 24 的 javac 会生成空 synthetic `$1` 类，触发 build-tools 34 d8 的 NPE。
@@ -83,7 +83,7 @@ App 内可配置多个命名渠道（如「书房WiFi」「蓝牙」），每个
 
 v1.6 起隐藏系统 ActionBar 与状态/导航栏（沉浸式全屏）；页头压缩为单行（左汇总、右更新时间）。
 
-v1.8 起**功能栏封装在 APK 内**，原生底栏固定不随网页滚动。v2.0 起底栏为 **调试 / 卡片 / 设置** 三键：调试/卡片经 JS bridge `setView` 无刷新切换视图，选择落 SharedPreferences，**只作用于本机 App**——不改 daemon 配置、不影响浏览器；浏览器默认视图仍由 `inkdashd.py view` 配置。刷新键移除（15s 自动轮询）。网页内导航仅浏览器模式显示（卡片视图在正文下、调试页在正文上）。进入 App 先显示原生加载页（图标 + 当前渠道地址），页面加载完成或失败后自动隐藏。v2.1 起底栏移出看板面板、**设置页也常驻**：进渠道管理时「设置」键黑底白字高亮，点调试/卡片直接回看板（无可用渠道则留在设置页）。v2.2 修真机闪退：兜底报错页原先用 `String.format` 拼 HTML，CSS 里字面 `%` 被当格式符抛 `UnknownFormatConversionException`，改占位符替换。
+v1.8 起**功能栏封装在 APK 内**，原生底栏固定不随网页滚动。v2.0 起底栏为 **调试 / 卡片 / 设置** 三键：调试/卡片经 JS bridge `setView` 无刷新切换视图，选择落 SharedPreferences，**只作用于本机 App**——不改 daemon 配置、不影响浏览器；浏览器默认视图仍由 `inkdashd.py view` 配置。刷新键移除（15s 自动轮询）。网页内导航仅浏览器模式显示（卡片视图在正文下、调试页在正文上）。进入 App 先显示原生加载页（图标 + 当前渠道地址），页面加载完成或失败后自动隐藏。v2.1 起底栏移出看板面板、**设置页也常驻**：进渠道管理时「设置」键黑底白字高亮，点调试/卡片直接回看板（无可用渠道则留在设置页）。v0.2（版本线自此起重置为 0.x）修真机闪退：兜底报错页原先用 `String.format` 拼 HTML，CSS 里字面 `%` 被当格式符抛 `UnknownFormatConversionException`，改占位符替换。
 
 App 图标源为 `app/tools/icon.svg`：圆角方形被墨水 S 曲线分成黑/白两半（电纸书双稳态），一根圆头横条跨曲线反色（InkDash 的 dash），外描边保证白底启动器上轮廓完整。改图标后跑 `app/tools/render-icon.sh` 重生成五档 mipmap。
 
